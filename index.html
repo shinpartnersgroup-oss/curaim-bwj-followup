@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CURAIM BWJ 後追い戦略</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap');
+
+  :root {
+    --primary: #1a1a2e;
+    --accent: #e94560;
+    --accent2: #0f3460;
+    --gold: #c9a84c;
+    --light: #f8f9fa;
+    --gray: #6c757d;
+    --success: #2ecc71;
+    --warning: #f39c12;
+    --info: #3498db;
+    --bg: #fafbfc;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: #333;
+    line-height: 1.8;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent2) 100%);
+    color: #fff;
+    padding: 80px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(233,69,96,0.1) 0%, transparent 70%);
+    animation: pulse 8s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+  .hero h1 {
+    font-size: 2.8rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    position: relative;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    font-size: 1.1rem;
+    margin-top: 16px;
+    opacity: 0.85;
+    position: relative;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    padding: 6px 24px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 24px;
+    position: relative;
+  }
+
+  /* ===== SECTION ===== */
+  .section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 60px 24px;
+  }
+  .section-title {
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--primary);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title .num {
+    background: var(--accent);
+    color: #fff;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+  .section-sub {
+    color: var(--gray);
+    font-size: 1rem;
+    margin-bottom: 40px;
+    padding-left: 56px;
+  }
+
+  /* ===== 3-LAYER CARDS ===== */
+  .layer-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+  @media (max-width: 768px) {
+    .layer-grid { grid-template-columns: 1fr; }
+  }
+  .layer-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 32px 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border-top: 5px solid;
+    position: relative;
+    transition: transform 0.2s;
+  }
+  .layer-card:hover { transform: translateY(-4px); }
+  .layer-card.all { border-color: var(--info); }
+  .layer-card.mid { border-color: var(--warning); }
+  .layer-card.top { border-color: var(--accent); }
+  .layer-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+  .layer-card.all .layer-label { color: var(--info); }
+  .layer-card.mid .layer-label { color: var(--warning); }
+  .layer-card.top .layer-label { color: var(--accent); }
+  .layer-card h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--primary);
+  }
+  .layer-card .target {
+    font-size: 0.85rem;
+    color: var(--gray);
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #eee;
+  }
+  .layer-card ul {
+    list-style: none;
+    font-size: 0.9rem;
+  }
+  .layer-card ul li {
+    padding: 6px 0;
+    padding-left: 20px;
+    position: relative;
+  }
+  .layer-card ul li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    font-weight: 700;
+  }
+  .layer-card.all ul li::before { color: var(--info); }
+  .layer-card.mid ul li::before { color: var(--warning); }
+  .layer-card.top ul li::before { color: var(--accent); }
+
+  /* ===== WHY BOX ===== */
+  .why-box {
+    background: linear-gradient(135deg, #fff5f5, #fff);
+    border: 1px solid #fdd;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 48px;
+  }
+  .why-box h4 {
+    color: var(--accent);
+    font-size: 1.1rem;
+    margin-bottom: 16px;
+  }
+  .why-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 768px) {
+    .why-row { grid-template-columns: 1fr; }
+  }
+  .why-item {
+    background: #fff;
+    border-radius: 8px;
+    padding: 16px;
+    font-size: 0.85rem;
+  }
+  .why-item strong {
+    display: block;
+    color: var(--accent);
+    margin-bottom: 4px;
+    font-size: 0.9rem;
+  }
+
+  /* ===== FLOW ===== */
+  .flow-container {
+    position: relative;
+    padding-left: 40px;
+  }
+  .flow-container::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2));
+    border-radius: 3px;
+  }
+  .flow-step {
+    position: relative;
+    margin-bottom: 32px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px 28px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+  }
+  .flow-step::before {
+    content: '';
+    position: absolute;
+    left: -33px;
+    top: 28px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 3px var(--accent);
+  }
+  .flow-step .step-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .flow-step .step-timing {
+    background: var(--primary);
+    color: #fff;
+    padding: 4px 14px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .flow-step .step-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  /* ===== RANK TABLE ===== */
+  .rank-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 12px;
+    font-size: 0.85rem;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .rank-table th {
+    background: var(--primary);
+    color: #fff;
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 500;
+  }
+  .rank-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #eee;
+    vertical-align: top;
+  }
+  .rank-table tr:last-child td { border-bottom: none; }
+  .rank-table tr:nth-child(even) td { background: #f8f9fa; }
+  .rank-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 0.75rem;
+    color: #fff;
+  }
+  .rank-badge.a { background: var(--accent); }
+  .rank-badge.b { background: var(--warning); }
+  .rank-badge.c { background: var(--info); }
+
+  /* ===== PHASE SECTION ===== */
+  .phase-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  }
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .phase-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+  .phase-icon.hot { background: #fce4ec; }
+  .phase-icon.warm { background: #fff3e0; }
+  .phase-icon.harvest { background: #e8f5e9; }
+  .phase-name {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .phase-period {
+    font-size: 0.85rem;
+    color: var(--gray);
+  }
+  .phase-content-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 768px) {
+    .phase-content-grid { grid-template-columns: 1fr; }
+  }
+  .phase-item {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .phase-item h5 {
+    font-size: 0.9rem;
+    color: var(--accent2);
+    margin-bottom: 8px;
+  }
+  .phase-item p, .phase-item li {
+    font-size: 0.85rem;
+    color: #555;
+  }
+  .phase-item ul {
+    list-style: none;
+    padding: 0;
+  }
+  .phase-item ul li {
+    padding: 4px 0;
+    padding-left: 16px;
+    position: relative;
+  }
+  .phase-item ul li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  /* ===== CALENDAR ===== */
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 768px) {
+    .calendar-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .cal-month {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    border-left: 4px solid;
+    transition: transform 0.2s;
+  }
+  .cal-month:hover { transform: translateY(-2px); }
+  .cal-month.q1 { border-color: var(--accent); }
+  .cal-month.q2 { border-color: var(--warning); }
+  .cal-month.q3 { border-color: var(--info); }
+  .cal-month.q4 { border-color: var(--success); }
+  .cal-month .month-name {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+  .cal-month .month-action {
+    font-size: 0.8rem;
+    color: #555;
+    line-height: 1.6;
+  }
+
+  /* ===== TEMPLATE ===== */
+  .template-box {
+    background: #1a1a2e;
+    color: #e0e0e0;
+    border-radius: 12px;
+    padding: 28px;
+    font-size: 0.85rem;
+    line-height: 2;
+    position: relative;
+    margin-top: 16px;
+  }
+  .template-box .label {
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: var(--accent);
+    color: #fff;
+    padding: 2px 16px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  /* ===== STAT ===== */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 40px 0;
+  }
+  @media (max-width: 768px) {
+    .stat-row { grid-template-columns: repeat(2, 1fr); }
+  }
+  .stat-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+  }
+  .stat-card .stat-num {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--accent);
+  }
+  .stat-card .stat-label {
+    font-size: 0.8rem;
+    color: var(--gray);
+    margin-top: 4px;
+  }
+
+  /* ===== ALERT ===== */
+  .alert {
+    background: linear-gradient(135deg, #fff5f5, #ffe8ec);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 12px 12px 0;
+    padding: 20px 24px;
+    margin: 32px 0;
+    font-size: 0.9rem;
+  }
+  .alert strong { color: var(--accent); }
+
+  /* ===== DIVIDER ===== */
+  .divider {
+    border: none;
+    height: 1px;
+    background: linear-gradient(to right, transparent, #ddd, transparent);
+    margin: 60px 0;
+  }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    background: var(--primary);
+    color: rgba(255,255,255,0.6);
+    text-align: center;
+    padding: 32px;
+    font-size: 0.8rem;
+  }
+
+  /* ===== FORM PREVIEW ===== */
+  .form-preview {
+    background: #fff;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    max-width: 500px;
+    margin: 24px auto;
+  }
+  .form-preview h4 {
+    text-align: center;
+    font-size: 1rem;
+    color: var(--primary);
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--accent);
+  }
+  .form-field {
+    margin-bottom: 14px;
+  }
+  .form-field label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #555;
+    margin-bottom: 4px;
+  }
+  .form-field label .req {
+    color: var(--accent);
+    font-size: 0.7rem;
+  }
+  .form-field input, .form-field select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    background: #fafbfc;
+    font-family: inherit;
+  }
+  .form-note {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--gray);
+    margin-top: 16px;
+  }
+
+  /* ===== LINE SCENARIO ===== */
+  .scenario-timeline {
+    position: relative;
+    padding-left: 80px;
+  }
+  .scenario-item {
+    position: relative;
+    margin-bottom: 20px;
+    padding: 16px 20px;
+    background: #fff;
+    border-radius: 12px;
+    border-left: 3px solid var(--success);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    font-size: 0.85rem;
+  }
+  .scenario-item .day-badge {
+    position: absolute;
+    left: -72px;
+    top: 16px;
+    background: var(--success);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 50px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .scenario-item strong { color: var(--primary); }
+</style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <div class="hero-badge">BWJ東京 2026</div>
+  <h1>CURAIM <span>後追い戦略</span></h1>
+  <p>リード獲得 → フォローアップ → 成約 までの完全設計</p>
+</header>
+
+<!-- ===== KEY NUMBERS ===== -->
+<div class="section">
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-num">300+</div>
+      <div class="stat-label">LINE登録目標</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">75%</div>
+      <div class="stat-label">2周目で減少するリード</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">48h</div>
+      <div class="stat-label">初回フォローの期限</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">365日</div>
+      <div class="stat-label">次のBWJまで追い続ける</div>
+    </div>
+  </div>
+
+  <div class="alert">
+    <strong>最重要データ：</strong>展示会リードは2周目で75%減、3周目で85%減。初動のスピードが成約率の全てを決める。翌日にお礼を送るかどうかで、成果が倍以上変わる。
+  </div>
+</div>
+
+<!-- ===== SECTION 1: 3層構造 ===== -->
+<div class="section">
+  <div class="section-title"><span class="num">1</span>リード獲得：3層構造</div>
+  <div class="section-sub">1つの方法だけでは取りこぼす。3層で全員を捕まえる。</div>
+
+  <div class="layer-grid">
+    <!-- Layer 1 -->
+    <div class="layer-card all">
+      <div class="layer-label">LAYER 1 — 全員</div>
+      <h3>LINE公式登録</h3>
+      <div class="target">対象：ブース来訪者 全員</div>
+      <ul>
+        <li>体験・商談の際に「後日詳細や配信をお送りします」と伝え自然に登録を促す</li>
+        <li>「詳しい資料や症例動画は公式LINEからお届けしています」</li>
+        <li>登録直後にアンケートでタグ付け</li>
+        <li>1年間のシナリオ配信の母艦になる</li>
+        <li>ブロックされても電話で追える（Layer2）</li>
+      </ul>
+    </div>
+    <!-- Layer 2 -->
+    <div class="layer-card mid">
+      <div class="layer-label">LAYER 2 — 体験者</div>
+      <h3>紙アンケート</h3>
+      <div class="target">対象：フィジオ体験者・興味ある方</div>
+      <ul>
+        <li>紙の用紙に手書きで記入してもらう</li>
+        <li><strong>携帯番号が最重要</strong>（追い電の生命線）</li>
+        <li>業種・店舗数・興味分野を取得</li>
+        <li>スタッフが裏面にA/B/Cランク+商談メモを記入</li>
+        <li>後日スタッフがスプレッドシートに入力して管理</li>
+      </ul>
+    </div>
+    <!-- Layer 3 -->
+    <div class="layer-card top">
+      <div class="layer-label">LAYER 3 — 有望者</div>
+      <h3>グループLINE招待</h3>
+      <div class="target">対象：商談したAランクのみ</div>
+      <ul>
+        <li>商談後、見込み客をグループLINEに招待</li>
+        <li>その場でフィジオショットを施術し、結果をグループに投稿</li>
+        <li>他の見込み客にも施術の様子がリアルタイムで届く</li>
+        <li>グループ内の盛り上がりが社会的証明になる</li>
+        <li>公式LINEより親密な距離感でフォロー</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="why-box">
+    <h4>なぜ1つだけだと失敗するのか</h4>
+    <div class="why-row">
+      <div class="why-item">
+        <strong>LINE公式だけの場合</strong>
+        ブロック率30〜40%。電話番号がないので追い電不可。配信が読まれなければ終わり。
+      </div>
+      <div class="why-item">
+        <strong>紙/電話番号だけの場合</strong>
+        電話に出ないサロンオーナーが多い。継続的な情報発信ができず、接点が切れる。
+      </div>
+      <div class="why-item">
+        <strong>グループLINEだけの場合</strong>
+        グループに入らない人もいる。公式LINEのようなシナリオ自動配信ができず、手動対応が必要。
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== SECTION 2: アンケート設計 ===== -->
+<div class="section">
+  <div class="section-title"><span class="num">2</span>アンケート設計</div>
+  <div class="section-sub">当日、何をどう聞くか。取るべき情報を整理。</div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:32px;">
+    <!-- 紙アンケート -->
+    <div class="form-preview">
+      <h4>紙アンケート（手書き記入用紙）</h4>
+      <div class="form-field">
+        <label>会社名 / サロン名 <span class="req">必須</span></label>
+        <input type="text" placeholder="例：Beauty Salon ○○" style="border-bottom:2px solid #333; border-top:none; border-left:none; border-right:none; border-radius:0; background:transparent;">
+      </div>
+      <div class="form-field">
+        <label>お名前 <span class="req">必須</span></label>
+        <input type="text" placeholder="例：山田 花子" style="border-bottom:2px solid #333; border-top:none; border-left:none; border-right:none; border-radius:0; background:transparent;">
+      </div>
+      <div class="form-field">
+        <label>携帯電話番号 <span class="req">必須</span></label>
+        <input type="tel" placeholder="例：090-1234-5678" style="border-bottom:2px solid #333; border-top:none; border-left:none; border-right:none; border-radius:0; background:transparent;">
+      </div>
+      <div class="form-field">
+        <label>メールアドレス</label>
+        <input type="email" placeholder="任意" style="border-bottom:2px solid #333; border-top:none; border-left:none; border-right:none; border-radius:0; background:transparent;">
+      </div>
+      <div class="form-field">
+        <label>現在の店舗数 <span class="req">必須</span></label>
+        <input type="text" placeholder="□1店舗  □2〜3店舗  □4店舗以上  □これから開業" style="border-bottom:2px solid #333; border-top:none; border-left:none; border-right:none; border-radius:0; background:transparent;">
+      </div>
+      <div class="form-field">
+        <label>興味のある分野 <span class="req">必須</span></label>
+        <input type="text" placeholder="□育毛プログラム  □フィジオショット  □両方" style="border-bottom:2px solid #333; border-top:none; border-left:none; border-right:none; border-radius:0; background:transparent;">
+      </div>
+      <div class="form-note">※ スタッフが裏面にランク（A/B/C）と商談メモを記入<br>※ 後日スタッフがスプレッドシートに入力して一元管理</div>
+    </div>
+
+    <!-- LINE公式アンケート -->
+    <div class="form-preview">
+      <h4>LINE公式 登録直後アンケート</h4>
+      <div class="form-field">
+        <label>Q1. ご職業は？ <span class="req">必須</span></label>
+        <select>
+          <option>エステサロン</option>
+          <option>美容室・ヘアサロン</option>
+          <option>クリニック・医療機関</option>
+          <option>その他</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Q2. 興味があるのは？ <span class="req">必須</span></label>
+        <select>
+          <option>育毛プログラム</option>
+          <option>フィジオショット</option>
+          <option>両方</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Q3. 導入を検討する時期は？ <span class="req">必須</span></label>
+        <select>
+          <option>すぐにでも導入したい</option>
+          <option>半年以内に検討</option>
+          <option>まずは情報収集</option>
+        </select>
+      </div>
+      <div style="margin-top:24px; padding:16px; background:#e8f5e9; border-radius:8px; font-size:0.8rem; color:#2e7d32;">
+        <strong>自動タグ付け例：</strong><br>
+        「すぐ導入」×「育毛」→ タグ：<code>HOT_育毛</code><br>
+        「半年以内」×「フィジオ」→ タグ：<code>WARM_フィジオ</code><br>
+        「情報収集」→ タグ：<code>NURTURE</code>
+      </div>
+      <div class="form-note">※ タグに応じてシナリオ配信の内容を自動で出し分け</div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== SECTION 3: 当日のフロー ===== -->
+<div class="section">
+  <div class="section-title"><span class="num">3</span>当日のリード獲得フロー</div>
+  <div class="section-sub">来場者がブースに来てから情報を取得するまでの流れ。</div>
+
+  <div class="flow-container">
+    <div class="flow-step">
+      <div class="step-header">
+        <span class="step-timing">STEP 1</span>
+        <span class="step-title">通路で声がけ</span>
+      </div>
+      <p>「育毛メニュー、サロンに導入されてますか？」<br>
+      「5分で肩の可動域が変わります。無料体験できますよ」</p>
+    </div>
+
+    <div class="flow-step">
+      <div class="step-header">
+        <span class="step-timing">STEP 2</span>
+        <span class="step-title">LINE公式に登録してもらう</span>
+      </div>
+      <p>「後日、詳しい資料や症例動画をお送りしますので、こちらのLINEにご登録お願いします」<br>
+        → <strong>後日配信・詳細送付の導線</strong>として自然に登録を促す。</p>
+    </div>
+
+    <div class="flow-step">
+      <div class="step-header">
+        <span class="step-timing">STEP 3</span>
+        <span class="step-title">フィジオショット体験（5分）</span>
+      </div>
+      <p>即効性を体感してもらう。肩・首・可動域の変化をその場で見せる。<br>
+        → 体験後に紙アンケートを記入してもらう（電話番号取得）</p>
+    </div>
+
+    <div class="flow-step">
+      <div class="step-header">
+        <span class="step-timing">STEP 4</span>
+        <span class="step-title">興味度でランク振り分け</span>
+      </div>
+      <table class="rank-table">
+        <tr>
+          <th>ランク</th>
+          <th>基準</th>
+          <th>次のアクション</th>
+        </tr>
+        <tr>
+          <td><span class="rank-badge a">A</span></td>
+          <td>「導入したい」「詳しく聞きたい」と言った</td>
+          <td>商談ゾーンへ案内 → グループLINE招待</td>
+        </tr>
+        <tr>
+          <td><span class="rank-badge b">B</span></td>
+          <td>興味あるが即決はしない</td>
+          <td>資料渡し + 電話番号確認</td>
+        </tr>
+        <tr>
+          <td><span class="rank-badge c">C</span></td>
+          <td>なんとなく体験した</td>
+          <td>LINE登録のみでOK</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="flow-step">
+      <div class="step-header">
+        <span class="step-timing">STEP 5</span>
+        <span class="step-title">Aランク → 商談 → BWJ限定特典でクロージング</span>
+      </div>
+      <p>商談ゾーンで加盟プランを説明。<strong>BWJ限定特典</strong>（加盟金50万円OFF・研修費無料・韓国研修招待）で即決を促す。<br>
+        → 商談後、その場でフィジオショットを施術し、結果をグループLINEに投稿。<br>
+        → 契約に至らなくても、グループLINEでの症例共有が継続的な後押しになる。</p>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== SECTION 4: 後追いスケジュール ===== -->
+<div class="section">
+  <div class="section-title"><span class="num">4</span>展示会後の後追いスケジュール</div>
+  <div class="section-sub">ランク別 × タイミング別の完全フォロー設計。</div>
+
+  <!-- 直後フェーズ -->
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-icon hot">🔥</div>
+      <div>
+        <div class="phase-name">直後フェーズ（0〜30日）</div>
+        <div class="phase-period">ここで勝負が決まる。全リソースを集中。</div>
+      </div>
+    </div>
+    <table class="rank-table">
+      <tr>
+        <th style="width:80px">日数</th>
+        <th><span class="rank-badge a">A</span> グループLINE + 電話</th>
+        <th><span class="rank-badge b">B</span> 電話 + 公式LINE</th>
+        <th><span class="rank-badge c">C</span> 公式LINEのみ</th>
+      </tr>
+      <tr>
+        <td><strong>翌日</strong></td>
+        <td>グループLINEに施術結果投稿 + 個別にお礼・Zoom候補日提示</td>
+        <td>公式LINEでお礼一斉配信</td>
+        <td>公式LINEでお礼一斉配信</td>
+      </tr>
+      <tr>
+        <td><strong>3日後</strong></td>
+        <td>電話でZoom日程を確定</td>
+        <td>—</td>
+        <td>自動配信①：育毛市場データ</td>
+      </tr>
+      <tr>
+        <td><strong>1週間</strong></td>
+        <td>Zoom商談を実施</td>
+        <td>電話フォロー</td>
+        <td>自動配信②：加盟店の成功事例</td>
+      </tr>
+      <tr>
+        <td><strong>2週間</strong></td>
+        <td>契約クロージング</td>
+        <td>Zoom説明会に招待</td>
+        <td>自動配信③：症例ビフォーアフター集</td>
+      </tr>
+      <tr>
+        <td><strong>3週間</strong></td>
+        <td>—</td>
+        <td>電話2回目</td>
+        <td>自動配信④：説明会の案内</td>
+      </tr>
+      <tr>
+        <td><strong>1ヶ月</strong></td>
+        <td>未決着 → 説明会へ再案内</td>
+        <td>Zoom説明会を実施</td>
+        <td>自動配信⑤：BWJ特典の締切告知</td>
+      </tr>
+    </table>
+
+    <div class="template-box" style="margin-top:24px;">
+      <div class="label">Aランク グループLINE投稿 + 個別フォロー</div>
+      <br>
+      <span style="color:var(--accent);font-weight:700;">【グループLINEに投稿】</span><br>
+      本日BWJでお会いした○○様に<br>
+      フィジオショットを体験していただきました！<br>
+      ▶ 施術前後の写真・動画を投稿<br>
+      「5分でここまで変化が出ました」<br><br>
+      <span style="color:var(--info);font-weight:700;">【個別メッセージ】</span><br>
+      ○○様<br><br>
+      本日はBWJのCURAIMブースにお越しいただき<br>
+      ありがとうございました！<br><br>
+      お話しさせていただいた加盟プランについて、<br>
+      改めてZoomで30分ほどご説明させてください。<br><br>
+      ▼ 候補日<br>
+      ① 5/25（月）14:00〜<br>
+      ② 5/26（火）11:00〜<br>
+      ③ ご都合の良い日時<br><br>
+      BWJ限定特典は5月末までです。<br>
+      お気軽にご返信ください！<br><br>
+      CURAIM ○○
+    </div>
+  </div>
+
+  <!-- 育成フェーズ -->
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-icon warm">🌱</div>
+      <div>
+        <div class="phase-name">育成フェーズ（2〜6ヶ月目）</div>
+        <div class="phase-period">週1配信で接触を切らさない。信頼を積み上げる。</div>
+      </div>
+    </div>
+    <div class="phase-content-grid">
+      <div class="phase-item">
+        <h5>LINE公式 週1配信ローテーション</h5>
+        <ul>
+          <li>月2回：症例ビフォーアフター動画</li>
+          <li>月1回：加盟店インタビュー・売上報告</li>
+          <li>月1回：市場ニュース・メディア掲載</li>
+          <li>随時：説明会・韓国研修・勉強会の案内</li>
+        </ul>
+      </div>
+      <div class="phase-item">
+        <h5>電話 + 対面の併用</h5>
+        <ul>
+          <li>Bランクに2ヶ月ごとに電話</li>
+          <li>毎週土曜21:00 Zoom説明会を案内</li>
+          <li>月1回の加盟店見学会に招待</li>
+          <li>韓国研修への参加を打診</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 刈り取りフェーズ -->
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-icon harvest">🎯</div>
+      <div>
+        <div class="phase-name">刈り取りフェーズ（7〜12ヶ月目）</div>
+        <div class="phase-period">1年分の実績を武器に、最後の刈り取り。</div>
+      </div>
+    </div>
+    <div class="phase-content-grid">
+      <div class="phase-item">
+        <h5>再アプローチ</h5>
+        <ul>
+          <li>B/Cランク全件に電話</li>
+          <li>「来年もBWJに出展します。その前に一度お話しませんか？」</li>
+          <li>1年で蓄積した加盟店の実績データを提示</li>
+        </ul>
+      </div>
+      <div class="phase-item">
+        <h5>次回BWJへの布石</h5>
+        <ul>
+          <li>「次回BWJ前の導入で○○特典」キャンペーン</li>
+          <li>見込み客を次のBWJに招待</li>
+          <li>加盟店のブースで直接体験させる</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== SECTION 5: LINE配信シナリオ ===== -->
+<div class="section">
+  <div class="section-title"><span class="num">5</span>LINE公式 自動配信シナリオ</div>
+  <div class="section-sub">BWJ来場者タグが付いた人に、以下を自動配信。</div>
+
+  <div class="scenario-timeline">
+    <div class="scenario-item">
+      <span class="day-badge">登録直後</span>
+      <strong>ご登録ありがとうございます</strong><br>
+      CURAIMブランド紹介動画（1分）+ アンケート回答依頼
+    </div>
+    <div class="scenario-item">
+      <span class="day-badge">3日後</span>
+      <strong>市場データで興味喚起</strong><br>
+      「薄毛市場5,100億→1兆円」成長データ + サロン導入のメリット
+    </div>
+    <div class="scenario-item">
+      <span class="day-badge">7日後</span>
+      <strong>加盟店の成功事例</strong><br>
+      導入サロンのインタビュー動画（LUMIA等）「月商○○万円UP」
+    </div>
+    <div class="scenario-item">
+      <span class="day-badge">14日後</span>
+      <strong>症例ビフォーアフター集</strong><br>
+      育毛・フィジオショットの症例動画まとめ 5選
+    </div>
+    <div class="scenario-item">
+      <span class="day-badge">21日後</span>
+      <strong>BWJ特典リマインド</strong><br>
+      「BWJ限定特典の期限が近づいています」+ 説明会案内
+    </div>
+    <div class="scenario-item">
+      <span class="day-badge">30日後</span>
+      <strong>Zoom説明会の招待</strong><br>
+      毎週土曜21:00の無料説明会。「まずは話だけでも」
+    </div>
+    <div class="scenario-item">
+      <span class="day-badge">45日後</span>
+      <strong>韓国研修 + ネットワーク紹介</strong><br>
+      韓国研修の案内 + 全国38店以上の加盟店ネットワークを紹介
+    </div>
+    <div class="scenario-item" style="border-color: var(--info);">
+      <span class="day-badge" style="background:var(--info);">以降 週1</span>
+      <strong>育成フェーズへ移行</strong><br>
+      症例動画・加盟店の声・市場ニュースをローテーション配信
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ===== SECTION 6: 年間カレンダー ===== -->
+<div class="section">
+  <div class="section-title"><span class="num">6</span>1年間の配信カレンダー</div>
+  <div class="section-sub">次のBWJまで、毎月テーマを変えて接触し続ける。</div>
+
+  <div class="calendar-grid">
+    <div class="cal-month q1">
+      <div class="month-name">5月</div>
+      <div class="month-action">BWJ開催<br>即時フォロー全力投入</div>
+    </div>
+    <div class="cal-month q1">
+      <div class="month-name">6月</div>
+      <div class="month-action">韓国研修の案内<br>BWJ特典の最終締切</div>
+    </div>
+    <div class="cal-month q1">
+      <div class="month-name">7月</div>
+      <div class="month-action">夏の育毛需要を訴求<br>紫外線×頭皮ダメージ</div>
+    </div>
+    <div class="cal-month q2">
+      <div class="month-name">8月</div>
+      <div class="month-action">加盟店の夏季売上実績<br>成功事例の追加配信</div>
+    </div>
+    <div class="cal-month q2">
+      <div class="month-name">9月</div>
+      <div class="month-action">秋の新規開業シーズン<br>「今から始める」訴求</div>
+    </div>
+    <div class="cal-month q2">
+      <div class="month-name">10月</div>
+      <div class="month-action">年末商戦に向けた導入提案<br>「年内スタートで年末に回収」</div>
+    </div>
+    <div class="cal-month q3">
+      <div class="month-name">11月</div>
+      <div class="month-action">年末キャンペーン開始<br>導入特典の案内</div>
+    </div>
+    <div class="cal-month q3">
+      <div class="month-name">12月</div>
+      <div class="month-action">年間実績まとめ発表<br>加盟店ランキング</div>
+    </div>
+    <div class="cal-month q3">
+      <div class="month-name">1月</div>
+      <div class="month-action">新年の事業計画提案<br>「今年こそ新メニュー導入」</div>
+    </div>
+    <div class="cal-month q4">
+      <div class="month-name">2月</div>
+      <div class="month-action">春の開業シーズン訴求<br>B/Cランク全件に再電話</div>
+    </div>
+    <div class="cal-month q4">
+      <div class="month-name">3月</div>
+      <div class="month-action">次回BWJ事前案内開始<br>見込み客に招待状送付</div>
+    </div>
+    <div class="cal-month q4">
+      <div class="month-name">4月</div>
+      <div class="month-action">次回BWJ招待状送付<br>「ブースでお会いしましょう」</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  CURAIM BWJ東京 2026 後追い戦略書 ｜ MEGAMI合同会社
+</footer>
+
+</body>
+</html>
